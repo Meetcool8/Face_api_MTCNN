@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .header-nav {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .panel {
+            background: linear-gradient(135deg, #ffffff, #fafbfc);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e9ecef;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .panel h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .panel h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 15px;
+            padding: 50px 30px;
+            text-align: center;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .upload-area:hover::before {
+            left: 100%;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.02), rgba(118, 75, 162, 0.02));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            transform: scale(1.02);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.2);
+        }
+
+        .upload-area.has-image {
+            border-color: #28a745;
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.02), rgba(32, 201, 151, 0.02));
+            border-style: solid;
+        }
+
+        .upload-area.has-image:hover {
+            border-color: #20c997;
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.05), rgba(32, 201, 151, 0.05));
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.15);
+        }
+
+        .upload-area.has-image .upload-icon {
+            color: #28a745;
+        }
+
+        .upload-icon {
+            font-size: 3.5rem;
+            color: #667eea;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 4px 8px rgba(102, 126, 234, 0.2));
+        }
+
+        .upload-area:hover .upload-icon {
+            transform: scale(1.1);
+            color: #764ba2;
+        }
+
+        .upload-area p {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area small {
+            color: #6c757d;
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        .upload-area.has-image p {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .upload-area.has-image small {
+            color: #20c997;
+            font-weight: 500;
+        }
+
+        /* Image Preview Styles */
+        .image-preview-container {
+            margin-top: 25px;
+            padding: 25px;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            display: none;
+            animation: fadeInScale 0.5s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-preview-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #28a745);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .image-preview-container.show {
+            display: block;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .preview-title {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preview-close {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+        }
+
+        .preview-close:hover {
+            background: linear-gradient(135deg, #c82333, #a71e2a);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 350px;
+            width: auto;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            margin: 0 auto 20px auto;
+            display: block;
+            border: 4px solid #ffffff;
+            transition: all 0.4s ease, opacity 0.3s ease, transform 0.3s ease;
+            object-fit: contain;
+        }
+
+        .preview-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .preview-info {
+            margin-top: 20px;
+            padding: 18px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.08), rgba(118, 75, 162, 0.08));
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: #495057;
+            border-left: 4px solid #667eea;
+            line-height: 1.6;
+        }
+
+        .preview-info strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .preview-actions {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .preview-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preview-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+            background: linear-gradient(135deg, #20c997 0%, #17a2b8 100%);
+        }
+
+        .preview-btn.secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .preview-btn.secondary:hover {
+            background: linear-gradient(135deg, #5a6268 0%, #343a40 100%);
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin: 8px 5px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        .camera-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #video {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            border-radius: 10px;
+            background: #000;
+            margin-bottom: 15px;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .result-section {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result-error {
+            background: linear-gradient(135deg, #f8d7da 0%, #f1b0b7 100%);
+            border: 1px solid #f1b0b7;
+            color: #721c24;
+        }
+
+        .result-warning {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1), 0 4px 12px rgba(0, 0, 0, 0.1);
+            background: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .form-group input:hover, .form-group select:hover {
+            border-color: #dee2e6;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .gallery-section {
+            grid-column: 1 / -1;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gallery-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #667eea, transparent);
+            animation: galleryGlow 3s infinite;
+        }
+
+        @keyframes galleryGlow {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+            perspective: 1000px;
+        }
+
+        .gallery-item {
+            background: linear-gradient(145deg, #ffffff, #f8f9fa);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            animation: fadeInScale 0.6s ease-out forwards;
+            opacity: 0;
+            transform: scale(0.8) translateY(30px);
+        }
+
+        @keyframes fadeInScale {
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .gallery-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .gallery-item:hover::before {
+            left: 100%;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px) rotateX(5deg) rotateY(5deg);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .gallery-item:nth-child(even):hover {
+            transform: translateY(-10px) rotateX(-5deg) rotateY(-5deg);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid transparent;
+            background: linear-gradient(45deg, #667eea, #764ba2) padding-box,
+                        linear-gradient(45deg, #667eea, #764ba2) border-box;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05) rotate(2deg);
+            border-color: #667eea;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .gallery-item h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .gallery-item:hover h4 {
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .gallery-item h4::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .gallery-item:hover h4::after {
+            width: 100%;
+        }
+
+        .gallery-item p {
+            color: #6c757d;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            position: relative;
+            margin: 5px 0;
+        }
+
+        .gallery-item:hover p {
+            color: #495057;
+            transform: translateY(-1px);
+        }
+
+        .gallery-item p:first-of-type {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .gallery-item:hover p:first-of-type {
+            color: #667eea;
+        }
+
+        /* Confidence bar animation */
+        .confidence-display {
+            width: 100%;
+            height: 6px;
+            background: rgba(230, 230, 230, 0.5);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 8px 0;
+            position: relative;
+        }
+
+        .confidence-fill-gallery {
+            height: 100%;
+            background: linear-gradient(90deg, #dc3545, #ffc107, #28a745);
+            border-radius: 3px;
+            transition: width 1s ease-in-out;
+            position: relative;
+        }
+
+        .confidence-fill-gallery::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            animation: confidenceShine 2s infinite;
+        }
+
+        @keyframes confidenceShine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Staggered animation for gallery items */
+        .gallery-item:nth-child(1) { animation-delay: 0.1s; }
+        .gallery-item:nth-child(2) { animation-delay: 0.2s; }
+        .gallery-item:nth-child(3) { animation-delay: 0.3s; }
+        .gallery-item:nth-child(4) { animation-delay: 0.4s; }
+        .gallery-item:nth-child(5) { animation-delay: 0.5s; }
+        .gallery-item:nth-child(6) { animation-delay: 0.6s; }
+        .gallery-item:nth-child(n+7) { animation-delay: 0.7s; }
+
+        /* Pulse effect for new items */
+        .gallery-item.new-item {
+            animation: newItemPulse 1s ease-in-out;
+        }
+
+        /* Pagination Styles */
+        .pagination-container {
+            margin-top: 20px;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa, #ffffff);
+            border-radius: 15px;
+            border: 1px solid #e1e8ed;
+        }
+
+        .pagination-info {
+            margin-bottom: 15px;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .pagination-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            min-width: 40px;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .pagination-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .pagination-btn.active {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            font-weight: bold;
+        }
+
+        .page-size-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .page-size-selector select {
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+            background: white;
+            font-size: 0.9rem;
+        }
+
+        @keyframes newItemPulse {
+            0%, 100% { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); }
+            50% { box-shadow: 0 8px 32px rgba(102, 126, 234, 0.4); }
+        }
+
+        /* Loading skeleton for gallery */
+        .gallery-skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 20px;
+            height: 280px;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #dc3545 0%, #ffc107 50%, #28a745 100%);
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            #video {
+                max-width: 100%;
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-nav">
+                <a href="/dashboard" class="nav-btn">📊 Dashboard</a>
+            </div>
+            <h1>🔍 Face Recognition System</h1>
+            <p>Advanced AI-powered face detection, recognition, and verification</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Camera Section -->
+            <div class="panel">
+                <h2>📹 Camera Capture</h2>
+                <div class="camera-section">
+                    <video id="video" autoplay muted playsinline></video>
+                    <div>
+                        <button class="btn" onclick="startCamera()">Start Camera</button>
+                        <button class="btn btn-success" onclick="capturePhoto()">Capture Photo</button>
+                        <button class="btn btn-danger" onclick="stopCamera()">Stop Camera</button>
+                    </div>
+                    <canvas id="canvas"></canvas>
+                    <div id="cameraStatus" style="margin-top: 10px; font-size: 0.9rem; color: #6c757d;"></div>
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="panel">
+                <h2>📤 Upload Image</h2>
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📁</div>
+                    <p id="uploadText">Click here or drag & drop an image</p>
+                    <small id="uploadSubtext">Supports: JPG, PNG, JPEG</small>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                
+                <!-- Image Preview Container -->
+                <div class="image-preview-container" id="imagePreviewContainer">
+                    <div class="preview-header">
+                        <span class="preview-title">📷 Image Preview</span>
+                        <button class="preview-close" onclick="clearImagePreview()" title="Remove image">×</button>
+                    </div>
+                    <img id="previewImage" class="preview-image" alt="Preview" />
+                    <div class="preview-info" id="previewInfo"></div>
+                    <div class="preview-actions">
+                        <button class="preview-btn" onclick="processImage()">🚀 Process This Image</button>
+                        <button class="preview-btn secondary" onclick="clearImagePreview()">🗑️ Remove Image</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="actionSelect">Action:</label>
+                    <select id="actionSelect">
+                        <option value="auto">Auto (Register or Recognize)</option>
+                        <option value="register">Force Register New Face</option>
+                        <option value="recognize">Recognize Existing Face</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="existingId">Use Existing ID (optional):</label>
+                    <input type="text" id="existingId" placeholder="e.g., FR1, FR2...">
+                </div>
+                
+                <button class="btn btn-success" onclick="processImage()">Process Image</button>
+                <button class="btn btn-secondary" onclick="clearDatabase()">Clear Database</button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="panel" style="grid-column: 1 / -1;">
+                <h2>📊 Results</h2>
+                <div id="results" class="result-section"></div>
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Processing image...</p>
+                </div>
+            </div>
+
+            <!-- Gallery Section -->
+            <div class="panel gallery-section">
+                <h2>🖼️ Face Gallery</h2>
+                <button class="btn" onclick="loadGallery()">Refresh Gallery</button>
+                
+                <!-- Pagination Info -->
+                <div id="paginationInfo" class="pagination-info" style="display: none;"></div>
+                
+                <!-- Gallery Grid -->
+                <div class="gallery" id="gallery"></div>
+                
+                <!-- Pagination Controls -->
+                <div id="paginationContainer" class="pagination-container" style="display: none;">
+                    <div class="pagination-controls">
+                        <button class="pagination-btn" id="firstPageBtn" onclick="goToPage(1)">«</button>
+                        <button class="pagination-btn" id="prevPageBtn" onclick="goToPage(currentPage - 1)">‹</button>
+                        
+                        <div id="pageNumbers"></div>
+                        
+                        <button class="pagination-btn" id="nextPageBtn" onclick="goToPage(currentPage + 1)">›</button>
+                        <button class="pagination-btn" id="lastPageBtn" onclick="goToPage(totalPages)">»</button>
+                    </div>
+                    
+                    <div class="page-size-selector">
+                        <label for="pageSizeSelect">Images per page:</label>
+                        <select id="pageSizeSelect" onchange="changePageSize()">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="15">15</option>
+                            <option value="20">20</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Name Modal -->
+    <div id="updateModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeUpdateModal()">&times;</span>
+            <h2>Update Face Name</h2>
+            <div class="form-group">
+                <label for="updateId">Face ID:</label>
+                <input type="text" id="updateId" placeholder="e.g., FR1">
+            </div>
+            <div class="form-group">
+                <label for="updateName">Name:</label>
+                <input type="text" id="updateName" placeholder="Enter person's name">
+            </div>
+            <button class="btn btn-success" onclick="updateFaceName()">Update Name</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://192.168.2.10:8080';
+        let stream = null;
+        let currentImageData = null;
+        
+        // Pagination variables
+        let currentPage = 1;
+        let pageSize = 10;
+        let totalPages = 1;
+        let allImages = [];
+        let totalImages = 0;
+
+        // Browser compatibility fixes
+        function initializeMediaDevices() {
+            // First, ensure navigator.mediaDevices exists
+            if (!navigator.mediaDevices) {
+                navigator.mediaDevices = {};
+            }
+
+            // If getUserMedia doesn't exist, try to polyfill it
+            if (!navigator.mediaDevices.getUserMedia) {
+                // Try to find any available getUserMedia function
+                const getUserMedia = navigator.getUserMedia || 
+                                   navigator.webkitGetUserMedia || 
+                                   navigator.mozGetUserMedia ||
+                                   navigator.msGetUserMedia;
+
+                if (getUserMedia) {
+                    // Wrap the legacy function with a promise-based version
+                    navigator.mediaDevices.getUserMedia = function(constraints) {
+                        return new Promise(function(resolve, reject) {
+                            getUserMedia.call(navigator, constraints, resolve, reject);
+                        });
+                    };
+                } else {
+                    // No getUserMedia available at all
+                    navigator.mediaDevices.getUserMedia = function() {
+                        return Promise.reject(new Error('getUserMedia is not supported in this browser'));
+                    };
+                }
+            }
+
+            // Also ensure enumerateDevices exists (optional)
+            if (!navigator.mediaDevices.enumerateDevices) {
+                navigator.mediaDevices.enumerateDevices = function() {
+                    return Promise.resolve([]);
+                };
+            }
+        }
+
+        // Advanced browser detection and fixes
+        function detectAndFixBrowser() {
+            const userAgent = navigator.userAgent.toLowerCase();
+            console.log('User Agent:', navigator.userAgent);
+            
+            // Force enable media devices for known browsers
+            if (userAgent.includes('chrome') || userAgent.includes('chromium') || userAgent.includes('brave')) {
+                console.log('Chrome-based browser detected');
+                
+                // For Chrome/Brave, ensure the API exists
+                if (!navigator.mediaDevices) {
+                    console.warn('MediaDevices missing in Chrome-based browser, creating...');
+                    navigator.mediaDevices = {};
+                }
+                
+                // Use the native function if available
+                if (!navigator.mediaDevices.getUserMedia && navigator.webkitGetUserMedia) {
+                    console.log('Using webkitGetUserMedia polyfill');
+                    navigator.mediaDevices.getUserMedia = function(constraints) {
+                        return new Promise((resolve, reject) => {
+                            navigator.webkitGetUserMedia(constraints, resolve, reject);
+                        });
+                    };
+                }
+            }
+            
+            if (userAgent.includes('safari') && !userAgent.includes('chrome')) {
+                console.log('Safari browser detected');
+                
+                if (!navigator.mediaDevices) {
+                    navigator.mediaDevices = {};
+                }
+                
+                if (!navigator.mediaDevices.getUserMedia && navigator.webkitGetUserMedia) {
+                    console.log('Using Safari webkitGetUserMedia polyfill');
+                    navigator.mediaDevices.getUserMedia = function(constraints) {
+                        return new Promise((resolve, reject) => {
+                            navigator.webkitGetUserMedia(constraints, resolve, reject);
+                        });
+                    };
+                }
+            }
+            
+            if (userAgent.includes('firefox')) {
+                console.log('Firefox browser detected');
+                
+                if (!navigator.mediaDevices) {
+                    navigator.mediaDevices = {};
+                }
+                
+                if (!navigator.mediaDevices.getUserMedia && navigator.mozGetUserMedia) {
+                    console.log('Using Firefox mozGetUserMedia polyfill');
+                    navigator.mediaDevices.getUserMedia = function(constraints) {
+                        return new Promise((resolve, reject) => {
+                            navigator.mozGetUserMedia(constraints, resolve, reject);
+                        });
+                    };
+                }
+            }
+        }
+
+        // Camera functionality
+        async function startCamera() {
+            try {
+                updateCameraStatus('🔄 Detecting browser and initializing...');
+                
+                // Detect browser and apply fixes
+                detectAndFixBrowser();
+                initializeMediaDevices();
+                
+                console.log('Navigator.mediaDevices:', navigator.mediaDevices);
+                console.log('getUserMedia function:', navigator.mediaDevices?.getUserMedia);
+                
+                // Stop any existing stream first
+                if (stream) {
+                    updateCameraStatus('🔄 Stopping existing camera...');
+                    stream.getTracks().forEach(track => track.stop());
+                }
+                
+                // Check if getUserMedia is available after polyfills
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('Camera API not supported even after polyfills. Browser: ' + navigator.userAgent);
+                }
+                
+                updateCameraStatus('🔄 Requesting camera access...');
+                showMessage('Requesting camera access... Please allow when prompted.', 'warning');
+                
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640, min: 320 }, 
+                        height: { ideal: 480, min: 240 },
+                        facingMode: 'user' // Front camera on mobile
+                    } 
+                });
+                
+                updateCameraStatus('🔄 Camera access granted, setting up video...');
+                
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+                
+                // Wait for video to be ready
+                video.onloadedmetadata = () => {
+                    updateCameraStatus('🔄 Video metadata loaded, starting playback...');
+                    video.play().then(() => {
+                        updateCameraStatus(`✅ Camera ready! Video: ${video.videoWidth}x${video.videoHeight} | Ready state: ${video.readyState}`);
+                        showMessage('✅ Camera started successfully! You can now capture photos.', 'success');
+                    }).catch((playError) => {
+                        console.error('Video play error:', playError);
+                        updateCameraStatus('⚠️ Video loaded but autoplay failed');
+                        showMessage('Video loaded but autoplay failed. Try clicking on the video area to start.', 'warning');
+                        
+                        // Add click handler to start video manually
+                        video.onclick = () => {
+                            video.play().then(() => {
+                                updateCameraStatus(`✅ Camera ready! Video: ${video.videoWidth}x${video.videoHeight}`);
+                                showMessage('✅ Video started manually!', 'success');
+                                video.onclick = null; // Remove handler
+                            });
+                        };
+                    });
+                };
+                
+                video.onerror = (e) => {
+                    console.error('Video error:', e);
+                    updateCameraStatus('❌ Video stream error occurred');
+                    showMessage('Video stream error. Please try restarting the camera.', 'error');
+                };
+                
+            } catch (error) {
+                console.error('Camera error:', error);
+                if (error.name === 'NotAllowedError') {
+                    updateCameraStatus('❌ Camera access denied by user');
+                    showMessage('❌ Camera access denied. Please allow camera permissions and try again.', 'error');
+                } else if (error.name === 'NotFoundError') {
+                    updateCameraStatus('❌ No camera device found');
+                    showMessage('❌ No camera found on this device.', 'error');
+                } else if (error.name === 'NotReadableError') {
+                    updateCameraStatus('❌ Camera in use by another application');
+                    showMessage('❌ Camera is already in use by another application.', 'error');
+                } else if (error.name === 'NotSupportedError') {
+                    updateCameraStatus('❌ Camera not supported');
+                    showMessage('❌ Camera not supported. Please use HTTPS or a supported browser.', 'error');
+                } else {
+                    updateCameraStatus('❌ Camera error: ' + error.message);
+                    showMessage('❌ Error accessing camera: ' + error.message, 'error');
+                }
+            }
+        }
+
+        async function quickStart() {
+            showMessage('🚀 Quick Start: Detecting browser and requesting camera...', 'warning');
+            updateCameraStatus('Quick Start: Applying browser fixes...');
+            
+            try {
+                // Apply browser-specific fixes first
+                detectAndFixBrowser();
+                initializeMediaDevices();
+                
+                console.log('Quick Start - MediaDevices available:', !!navigator.mediaDevices);
+                console.log('Quick Start - getUserMedia available:', !!navigator.mediaDevices?.getUserMedia);
+                
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('Camera API still not available after fixes. Browser: ' + navigator.userAgent.substring(0, 100));
+                }
+                
+                updateCameraStatus('Quick Start: Requesting camera with basic settings...');
+                
+                // Simple, basic camera request
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: true 
+                });
+                
+                updateCameraStatus('Quick Start: Camera granted, setting up video...');
+                
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+                
+                video.onloadedmetadata = () => {
+                    video.play().then(() => {
+                        updateCameraStatus(`✅ Quick Start Success! Video: ${video.videoWidth}x${video.videoHeight}`);
+                        showMessage('✅ Camera started successfully with Quick Start!', 'success');
+                        window.stream = stream; // Store globally for other functions
+                    }).catch(err => {
+                        console.error('Play error:', err);
+                        updateCameraStatus('⚠️ Video loaded but autoplay blocked - click video to start');
+                        showMessage('Video loaded but play failed. Try clicking the video area.', 'warning');
+                        
+                        // Add click to play
+                        video.onclick = () => {
+                            video.play().then(() => {
+                                updateCameraStatus(`✅ Video started manually! ${video.videoWidth}x${video.videoHeight}`);
+                                showMessage('✅ Video started!', 'success');
+                                video.onclick = null;
+                            });
+                        };
+                    });
+                };
+                
+            } catch (error) {
+                console.error('Quick start error:', error);
+                updateCameraStatus('❌ Quick start failed: ' + error.message);
+                
+                if (error.name === 'NotAllowedError') {
+                    showMessage('❌ Camera access denied. Please click "Allow" when prompted.', 'error');
+                } else if (error.name === 'NotFoundError') {
+                    showMessage('❌ No camera found. Please connect a camera.', 'error');
+                } else {
+                    showMessage('❌ Quick start failed: ' + error.message, 'error');
+                }
+                
+                // Suggest fallback
+                showMessage('💡 Try: 1) Refresh page 2) Check camera permissions 3) Close other camera apps', 'warning');
+            }
+        }
+
+        async function requestCameraPermission() {
+            try {
+                initializeMediaDevices();
+                
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showMessage('Camera API not available. Please try "Test Camera" for more details.', 'error');
+                    return;
+                }
+
+                showMessage('Requesting camera permission...', 'warning');
+                
+                // Request permission with minimal constraints
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: { min: 1 }, height: { min: 1 } }
+                });
+                
+                // Immediately stop the stream - we just wanted permission
+                stream.getTracks().forEach(track => track.stop());
+                
+                showMessage('✅ Camera permission granted! You can now start the camera.', 'success');
+                updateCameraStatus('✅ Permission granted - Ready to start camera');
+                
+            } catch (error) {
+                console.error('Permission request error:', error);
+                if (error.name === 'NotAllowedError') {
+                    showMessage('❌ Camera permission denied. Please allow camera access in browser settings.', 'error');
+                } else if (error.name === 'NotFoundError') {
+                    showMessage('❌ No camera found on this device.', 'error');
+                } else {
+                    showMessage('❌ Error requesting camera permission: ' + error.message, 'error');
+                }
+            }
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                document.getElementById('video').srcObject = null;
+                stream = null;
+                updateCameraStatus('Camera stopped');
+                showMessage('Camera stopped', 'success');
+            }
+        }
+
+        function testCamera() {
+            const video = document.getElementById('video');
+            
+            // Apply fixes first
+            detectAndFixBrowser();
+            initializeMediaDevices();
+            
+            let supportInfo = `
+                <strong>Browser Detection & Fixes:</strong><br>
+                - User Agent: ${navigator.userAgent.substring(0, 80)}...<br>
+                - Protocol: ${location.protocol}<br>
+                - Host: ${location.hostname}<br><br>
+                <strong>API Availability (After Fixes):</strong><br>
+                - Navigator.mediaDevices: ${navigator.mediaDevices ? '✅ Available' : '❌ Not available'}<br>
+                - getUserMedia: ${navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? '✅ Available' : '❌ Not available'}<br>
+                - Legacy webkit: ${navigator.webkitGetUserMedia ? '✅ Available' : '❌ Not available'}<br>
+                - Legacy moz: ${navigator.mozGetUserMedia ? '✅ Available' : '❌ Not available'}<br>
+                - Legacy standard: ${navigator.getUserMedia ? '✅ Available' : '❌ Not available'}<br><br>
+                <strong>Video Element Status:</strong><br>
+                - Source: ${video.srcObject ? '✅ Connected' : '❌ Not connected'}<br>
+                - Ready state: ${video.readyState} (4 = ready)<br>
+                - Video dimensions: ${video.videoWidth}x${video.videoHeight}<br>
+                - Current time: ${video.currentTime}<br>
+                - Paused: ${video.paused}
+            `;
+            
+            updateCameraStatus(supportInfo);
+            
+            // Test what's available
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                showMessage('✅ Modern Camera API is working after fixes!', 'success');
+            } else if (navigator.webkitGetUserMedia || navigator.mozGetUserMedia || navigator.getUserMedia) {
+                showMessage('⚠️ Only legacy camera API available - should work with polyfill', 'warning');
+            } else {
+                showMessage('❌ No camera API found even after all fixes', 'error');
+            }
+        }
+
+        function updateCameraStatus(message) {
+            const statusDiv = document.getElementById('cameraStatus');
+            statusDiv.innerHTML = message;
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const context = canvas.getContext('2d');
+
+            // Check if video is playing and has content
+            if (!video.srcObject) {
+                showMessage('Camera not started. Please start the camera first.', 'error');
+                return;
+            }
+            
+            if (video.readyState !== 4) {
+                showMessage('Video not ready. Please wait a moment and try again.', 'warning');
+                return;
+            }
+
+            if (video.videoWidth === 0 || video.videoHeight === 0) {
+                showMessage('Video feed not available. Please check camera permissions.', 'error');
+                return;
+            }
+
+            try {
+                // Set canvas size to match video
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                
+                // Draw current video frame to canvas
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                // Convert canvas to blob
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        currentImageData = blob;
+                        
+                        // Create a file object for the captured photo
+                        const capturedFile = new File([blob], 'captured_photo.jpg', { type: 'image/jpeg' });
+                        
+                        // Show preview of captured image
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            showImagePreview(e.target.result, capturedFile);
+                        };
+                        reader.readAsDataURL(blob);
+                        
+                        showMessage('📸 Photo captured successfully! Check preview below.', 'success');
+                    } else {
+                        showMessage('Failed to capture photo. Please try again.', 'error');
+                    }
+                }, 'image/jpeg', 0.9);
+                
+            } catch (error) {
+                console.error('Capture error:', error);
+                showMessage('Error capturing photo: ' + error.message, 'error');
+            }
+        }
+
+        // File upload functionality
+        document.getElementById('fileInput').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleImageUpload(file);
+            }
+        });
+
+        // Drag and drop functionality
+        const uploadArea = document.getElementById('uploadArea');
+        
+        // Prevent default drag behaviors on the entire document
+        document.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        });
+        
+        document.addEventListener('drop', (e) => {
+            e.preventDefault();
+        });
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleImageUpload(files[0]);
+            }
+        });
+
+        // Prevent drag and drop on the preview container
+        document.addEventListener('DOMContentLoaded', function() {
+            const previewContainer = document.getElementById('imagePreviewContainer');
+            
+            if (previewContainer) {
+                previewContainer.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+                
+                previewContainer.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    // Do nothing - prevent new uploads over preview
+                });
+            }
+        });
+
+        // Handle image upload with preview
+        function handleImageUpload(file) {
+            // Validate file type
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                showMessage('❌ Please select a valid image file (JPG, PNG, WEBP)', 'error');
+                return;
+            }
+
+            // Validate file size (max 10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                showMessage('❌ Image file is too large. Please select a file under 10MB.', 'error');
+                return;
+            }
+
+            // Check if there's already an image loaded
+            const previewContainer = document.getElementById('imagePreviewContainer');
+            const isReplacing = previewContainer.classList.contains('show');
+            
+            currentImageData = file;
+            
+            // Show image preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                showImagePreview(e.target.result, file);
+            };
+            reader.readAsDataURL(file);
+            
+            // Show appropriate message
+            if (isReplacing) {
+                showMessage(`🔄 Image replaced with "${file.name}"`, 'success');
+            } else {
+                showMessage(`✅ Image "${file.name}" loaded successfully!`, 'success');
+            }
+        }
+
+        // Show image preview
+        function showImagePreview(imageSrc, file) {
+            const previewContainer = document.getElementById('imagePreviewContainer');
+            const previewImage = document.getElementById('previewImage');
+            const previewInfo = document.getElementById('previewInfo');
+            
+            // If replacing an existing image, add a subtle transition effect
+            if (previewContainer.classList.contains('show')) {
+                previewImage.style.opacity = '0.5';
+                previewImage.style.transform = 'scale(0.95)';
+                
+                setTimeout(() => {
+                    updatePreviewContent();
+                }, 150);
+            } else {
+                updatePreviewContent();
+            }
+            
+            function updatePreviewContent() {
+                // Set image source
+                previewImage.src = imageSrc;
+                
+                // Format file size
+                const fileSize = file.size < 1024 * 1024 ? 
+                    (file.size / 1024).toFixed(1) + ' KB' : 
+                    (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+                
+                // Set image info
+                previewInfo.innerHTML = `
+                    <strong>📁 File:</strong> ${file.name}<br>
+                    <strong>📏 Size:</strong> ${fileSize}<br>
+                    <strong>🎨 Type:</strong> ${file.type}<br>
+                    <strong>📅 Modified:</strong> ${new Date(file.lastModified).toLocaleDateString()}
+                `;
+                
+                // Show preview container with animation
+                previewContainer.classList.add('show');
+                
+                // Add visual feedback to upload area
+                const uploadArea = document.getElementById('uploadArea');
+                const uploadText = document.getElementById('uploadText');
+                const uploadSubtext = document.getElementById('uploadSubtext');
+                
+                uploadArea.classList.add('has-image');
+                uploadText.textContent = 'Image loaded! Click to replace or drag new image';
+                uploadSubtext.textContent = 'Current: ' + file.name;
+                
+                // Reset image transition
+                previewImage.style.opacity = '1';
+                previewImage.style.transform = 'scale(1)';
+                
+                // Add image load event to get dimensions
+                previewImage.onload = function() {
+                    previewInfo.innerHTML += `<br><strong>🖼️ Dimensions:</strong> ${this.naturalWidth} × ${this.naturalHeight}px`;
+                };
+            }
+        }
+
+        // Clear image preview
+        function clearImagePreview() {
+            const previewContainer = document.getElementById('imagePreviewContainer');
+            const previewImage = document.getElementById('previewImage');
+            const fileInput = document.getElementById('fileInput');
+            const uploadArea = document.getElementById('uploadArea');
+            const uploadText = document.getElementById('uploadText');
+            const uploadSubtext = document.getElementById('uploadSubtext');
+            
+            // Hide preview container
+            previewContainer.classList.remove('show');
+            
+            // Remove visual feedback from upload area
+            uploadArea.classList.remove('has-image');
+            
+            // Reset upload area text
+            uploadText.textContent = 'Click here or drag & drop an image';
+            uploadSubtext.textContent = 'Supports: JPG, PNG, JPEG';
+            
+            // Clear image source
+            previewImage.src = '';
+            
+            // Clear file input
+            fileInput.value = '';
+            
+            // Clear current image data
+            currentImageData = null;
+            
+            showMessage('🗑️ Image removed', 'success');
+        }
+
+        // Process image
+        async function processImage() {
+            if (!currentImageData) {
+                showMessage('Please capture a photo or select an image first!', 'error');
+                return;
+            }
+
+            // Debug: Log image data info
+            console.log('Processing image:', {
+                type: currentImageData.constructor.name,
+                size: currentImageData.size || 'unknown',
+                name: currentImageData.name || 'captured photo'
+            });
+
+            const formData = new FormData();
+            
+            // Ensure the file has a proper name and type
+            if (currentImageData instanceof Blob && !currentImageData.name) {
+                // This is a captured photo, give it a proper name
+                const file = new File([currentImageData], 'captured_photo.jpg', { type: 'image/jpeg' });
+                formData.append('file', file);
+            } else {
+                formData.append('file', currentImageData);
+            }
+            
+            const action = document.getElementById('actionSelect').value;
+            const existingId = document.getElementById('existingId').value.trim();
+            
+            if (action === 'register') {
+                formData.append('force_new', 'true');
+            }
+            
+            if (existingId) {
+                formData.append('use_existing_id', existingId);
+            }
+
+            showLoading(true);
+            
+            try {
+                console.log('Sending request to:', `${API_BASE}/face`);
+                
+                const response = await fetch(`${API_BASE}/face`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                console.log('Response status:', response.status);
+                
+                const result = await response.json();
+                console.log('Response data:', result);
+                
+                if (response.ok) {
+                    displayResult(result);
+                    loadGallery(currentPage); // Refresh gallery
+                    
+                    // Clear the current image data and preview after successful processing
+                    currentImageData = null;
+                    clearImagePreview();
+                } else {
+                    showMessage('Error: ' + (result.detail || 'Unknown error occurred'), 'error');
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                showMessage('Network error: ' + error.message + '. Make sure the server is running on ' + API_BASE, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Display result
+        function displayResult(result) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            
+            let html = `<h3>Face Analysis Result</h3>`;
+            html += `<p><strong>Face ID:</strong> ${result.id}</p>`;
+            
+            if (result.name) {
+                html += `<p><strong>Name:</strong> ${result.name}</p>`;
+            }
+            
+            if (result.confidence !== null && result.confidence !== undefined) {
+                const confidencePercent = (result.confidence * 100).toFixed(1);
+                const confidenceClass = result.confidence > 0.8 ? 'result-success' : 
+                                      result.confidence > 0.6 ? 'result-warning' : 'result-error';
+                
+                html += `<p><strong>Confidence:</strong> ${confidencePercent}%</p>`;
+                html += `<div class="confidence-bar">
+                    <div class="confidence-fill" style="width: ${confidencePercent}%"></div>
+                </div>`;
+                
+                resultsDiv.className = `result-section ${confidenceClass}`;
+            } else {
+                html += `<p><strong>Status:</strong> New face registered!</p>`;
+                resultsDiv.className = 'result-section result-success';
+            }
+            
+            if (result.matches && result.matches.length > 0) {
+                html += `<p><strong>Similar Faces:</strong> ${result.matches.join(', ')}</p>`;
+                if (result.match_names && result.match_names.length > 0) {
+                    html += `<p><strong>Match Names:</strong> ${result.match_names.join(', ')}</p>`;
+                }
+            }
+            
+            resultsDiv.innerHTML = html;
+            
+            // Clear any existing timeout for results
+            if (window.resultTimeout) {
+                clearTimeout(window.resultTimeout);
+            }
+            
+            // Set new timeout to hide results after 25 seconds
+            window.resultTimeout = setTimeout(() => {
+                resultsDiv.style.display = 'none';
+            }, 25000);
+        }
+
+        // Load gallery with pagination
+        async function loadGallery(page = 1) {
+            try {
+                currentPage = page;
+                const gallery = document.getElementById('gallery');
+                const paginationContainer = document.getElementById('paginationContainer');
+                const paginationInfo = document.getElementById('paginationInfo');
+                
+                // Show loading skeletons
+                gallery.innerHTML = '';
+                for (let i = 0; i < pageSize; i++) {
+                    const skeleton = document.createElement('div');
+                    skeleton.className = 'gallery-skeleton';
+                    gallery.appendChild(skeleton);
+                }
+                
+                // Hide pagination during loading
+                paginationContainer.style.display = 'none';
+                paginationInfo.style.display = 'none';
+                
+                const response = await fetch(`${API_BASE}/dataset/images`);
+                const data = await response.json();
+                
+                // Clear skeletons
+                gallery.innerHTML = '';
+                
+                if (data.images && data.images.length > 0) {
+                    allImages = data.images;
+                    totalImages = allImages.length;
+                    totalPages = Math.ceil(totalImages / pageSize);
+                    
+                    // Calculate pagination
+                    const startIndex = (currentPage - 1) * pageSize;
+                    const endIndex = Math.min(startIndex + pageSize, totalImages);
+                    const currentPageImages = allImages.slice(startIndex, endIndex);
+                    
+                    // Display current page images
+                    currentPageImages.forEach((item, index) => {
+                        const galleryItem = document.createElement('div');
+                        galleryItem.className = 'gallery-item';
+                        
+                        const confidenceText = item.confidence_score ? 
+                            `Confidence: ${(item.confidence_score * 100).toFixed(1)}%` : 
+                            'New Registration';
+                        
+                        const confidencePercent = item.confidence_score ? 
+                            (item.confidence_score * 100).toFixed(1) : 100;
+                            
+                        const confidenceBar = item.confidence_score ? 
+                            `<div class="confidence-display">
+                                <div class="confidence-fill-gallery" style="width: ${confidencePercent}%"></div>
+                            </div>` : '';
+                        
+                        galleryItem.innerHTML = `
+                            ${item.cropped_face_base64 ? 
+                                `<img src="data:image/jpeg;base64,${item.cropped_face_base64}" alt="Face ${item.id}" loading="lazy">` :
+                                `<div style="width: 100%; height: 160px; background: linear-gradient(135deg, #f8f9fa, #e9ecef); display: flex; align-items: center; justify-content: center; border-radius: 15px; margin-bottom: 15px; border: 2px dashed #dee2e6;">
+                                    <span style="color: #6c757d; font-size: 0.9rem;">📷 No Image</span>
+                                </div>`
+                            }
+                            <h4>${item.id}</h4>
+                            <p><strong>${item.name || 'Unnamed'}</strong></p>
+                            ${confidenceBar}
+                            <p style="font-size: 0.85rem; margin-top: 5px;">${confidenceText}</p>
+                            <p><small style="color: #adb5bd;">📅 ${new Date(item.created_date).toLocaleDateString()}</small></p>
+                        `;
+                        
+                        // Add entrance animation delay
+                        galleryItem.style.animationDelay = `${index * 0.1}s`;
+                        
+                        gallery.appendChild(galleryItem);
+                        
+                        // Add loading effect for images
+                        const img = galleryItem.querySelector('img');
+                        if (img) {
+                            img.addEventListener('load', function() {
+                                this.style.opacity = '0';
+                                this.style.transform = 'scale(0.8)';
+                                setTimeout(() => {
+                                    this.style.transition = 'all 0.5s ease';
+                                    this.style.opacity = '1';
+                                    this.style.transform = 'scale(1)';
+                                }, 100);
+                            });
+                        }
+                    });
+                    
+                    // Show pagination info
+                    paginationInfo.innerHTML = `Showing ${startIndex + 1}-${endIndex} of ${totalImages} faces`;
+                    paginationInfo.style.display = 'block';
+                    
+                    // Update pagination controls
+                    updatePaginationControls();
+                    
+                    // Show pagination if needed
+                    if (totalPages > 1) {
+                        paginationContainer.style.display = 'block';
+                    }
+                    
+                    // Only show gallery message on initial load or if no face analysis results are showing
+                    setTimeout(() => {
+                        const resultsDiv = document.getElementById('results');
+                        if (!resultsDiv.innerHTML.includes('Face Analysis Result')) {
+                            showMessage(`✨ Gallery: Page ${currentPage}/${totalPages} (${totalImages} faces)`, 'success');
+                        }
+                    }, 1000);
+                } else {
+                    const emptyState = document.createElement('div');
+                    emptyState.style.cssText = `
+                        grid-column: 1 / -1; 
+                        text-align: center; 
+                        padding: 60px 20px; 
+                        color: #6c757d; 
+                        background: linear-gradient(135deg, #f8f9fa, #ffffff);
+                        border-radius: 20px;
+                        border: 2px dashed #dee2e6;
+                        animation: fadeInScale 0.6s ease-out;
+                    `;
+                    emptyState.innerHTML = `
+                        <div style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;">👥</div>
+                        <h3 style="margin-bottom: 10px; color: #495057;">No Faces Registered Yet</h3>
+                        <p style="margin: 0;">Upload an image or capture a photo to get started!</p>
+                    `;
+                    gallery.appendChild(emptyState);
+                    
+                    // Hide pagination for empty state
+                    paginationContainer.style.display = 'none';
+                    paginationInfo.style.display = 'none';
+                }
+            } catch (error) {
+                const gallery = document.getElementById('gallery');
+                gallery.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #dc3545; background: #f8d7da; border-radius: 15px; border: 1px solid #f5c6cb;">
+                        <div style="font-size: 2rem; margin-bottom: 15px;">⚠️</div>
+                        <h4>Error Loading Gallery</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+                document.getElementById('paginationContainer').style.display = 'none';
+                document.getElementById('paginationInfo').style.display = 'none';
+                showMessage('Error loading gallery: ' + error.message, 'error');
+            }
+        }
+
+        // Update name functionality
+        function openUpdateModal() {
+            document.getElementById('updateModal').style.display = 'block';
+        }
+
+        function closeUpdateModal() {
+            document.getElementById('updateModal').style.display = 'none';
+        }
+
+        async function updateFaceName() {
+            const id = document.getElementById('updateId').value.trim();
+            const name = document.getElementById('updateName').value.trim();
+            
+            if (!id || !name) {
+                showMessage('Please enter both Face ID and Name', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('id', id);
+            formData.append('name', name);
+
+            try {
+                const response = await fetch(`${API_BASE}/face/update-name`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showMessage(`Name updated successfully for ${id}!`, 'success');
+                    closeUpdateModal();
+                    loadGallery(currentPage); // Refresh gallery
+                    
+                    // Clear form
+                    document.getElementById('updateId').value = '';
+                    document.getElementById('updateName').value = '';
+                } else {
+                    showMessage('Error: ' + result.detail, 'error');
+                }
+            } catch (error) {
+                showMessage('Network error: ' + error.message, 'error');
+            }
+        }
+
+        // Clear database
+        async function clearDatabase() {
+            if (!confirm('Are you sure you want to clear all faces from the database? This action cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/face/clear-db`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showMessage('Database cleared successfully!', 'success');
+                    loadGallery(1); // Refresh gallery from first page
+                } else {
+                    showMessage('Error clearing database', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error: ' + error.message, 'error');
+            }
+        }
+
+        // Pagination functions
+        function updatePaginationControls() {
+            const firstPageBtn = document.getElementById('firstPageBtn');
+            const prevPageBtn = document.getElementById('prevPageBtn');
+            const nextPageBtn = document.getElementById('nextPageBtn');
+            const lastPageBtn = document.getElementById('lastPageBtn');
+            const pageNumbers = document.getElementById('pageNumbers');
+            
+            // Enable/disable navigation buttons
+            firstPageBtn.disabled = currentPage === 1;
+            prevPageBtn.disabled = currentPage === 1;
+            nextPageBtn.disabled = currentPage === totalPages;
+            lastPageBtn.disabled = currentPage === totalPages;
+            
+            // Generate page numbers
+            pageNumbers.innerHTML = '';
+            
+            // Show page numbers (max 5 visible at a time)
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, startPage + 4);
+            
+            // Adjust if we're near the end
+            if (endPage - startPage < 4) {
+                startPage = Math.max(1, endPage - 4);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
+                pageBtn.textContent = i;
+                pageBtn.onclick = () => goToPage(i);
+                pageNumbers.appendChild(pageBtn);
+            }
+        }
+        
+        function goToPage(page) {
+            if (page >= 1 && page <= totalPages && page !== currentPage) {
+                loadGallery(page);
+            }
+        }
+        
+        function changePageSize() {
+            const select = document.getElementById('pageSizeSelect');
+            pageSize = parseInt(select.value);
+            currentPage = 1; // Reset to first page
+            loadGallery(1);
+        }
+
+        // Utility functions
+        function showMessage(message, type) {
+            const resultsDiv = document.getElementById('results');
+            
+            // Don't overwrite face analysis results with gallery messages
+            if (resultsDiv.innerHTML.includes('Face Analysis Result')) {
+                console.log('Skipping message to preserve face analysis result:', message);
+                return;
+            }
+            
+            resultsDiv.style.display = 'block';
+            resultsDiv.className = `result-section result-${type}`;
+            resultsDiv.innerHTML = `<p>${message}</p>`;
+            
+            // Clear any existing timeout
+            if (window.messageTimeout) {
+                clearTimeout(window.messageTimeout);
+            }
+            
+            // Auto-hide after 20 seconds for success messages
+            if (type === 'success') {
+                window.messageTimeout = setTimeout(() => {
+                    resultsDiv.style.display = 'none';
+                }, 20000);
+            }
+        }
+
+        function showLoading(show) {
+            const loadingDiv = document.getElementById('loading');
+            const resultsDiv = document.getElementById('results');
+            
+            if (show) {
+                loadingDiv.style.display = 'block';
+                // Only hide results if it's not showing face analysis results
+                if (!resultsDiv.innerHTML.includes('Face Analysis Result')) {
+                    resultsDiv.style.display = 'none';
+                }
+            } else {
+                loadingDiv.style.display = 'none';
+                // Only show results if it's not already showing face analysis results
+                if (!resultsDiv.innerHTML.includes('Face Analysis Result')) {
+                    resultsDiv.style.display = 'block';
+                }
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            loadGallery(1);
+            checkCameraSupport();
+            // Show system ready message briefly
+            setTimeout(() => {
+                showMessage('Face Recognition System ready! 🚀', 'success');
+            }, 2000);
+        });
+        
+        function checkCameraSupport() {
+            // Initialize polyfills first
+            initializeMediaDevices();
+            
+            let statusMessage = '';
+            let messageType = 'success';
+            
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                statusMessage = '✅ Modern Camera API supported - Click "Start Camera" to begin';
+            } else if (navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia) {
+                statusMessage = '⚠️ Legacy Camera API detected - Using compatibility mode';
+                messageType = 'warning';
+            } else {
+                statusMessage = '❌ Camera not supported on this browser/device';
+                messageType = 'error';
+            }
+            
+            updateCameraStatus(statusMessage);
+            
+            // Check protocol requirements
+            if (location.protocol !== 'https:' && 
+                location.hostname !== 'localhost' && 
+                location.hostname !== '127.0.0.1' &&
+                !location.hostname.startsWith('192.168.') &&
+                !location.hostname.startsWith('10.') &&
+                !location.hostname.startsWith('172.')) {
+                showMessage('⚠️ Camera requires HTTPS for security. Local development is OK, but production needs HTTPS.', 'warning');
+            }
+            
+            // Browser-specific warnings
+            const userAgent = navigator.userAgent.toLowerCase();
+            if (userAgent.includes('safari') && !userAgent.includes('chrome')) {
+                if (!userAgent.includes('version/11') && !userAgent.includes('version/12') && 
+                    !userAgent.includes('version/13') && !userAgent.includes('version/14') &&
+                    !userAgent.includes('version/15') && !userAgent.includes('version/16') &&
+                    !userAgent.includes('version/17')) {
+                    showMessage('⚠️ Safari version may be too old. Please update to Safari 11+ for camera support.', 'warning');
+                }
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('updateModal');
+            if (event.target === modal) {
+                closeUpdateModal();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Generated face data and local archives
+dataset/
+demo_data/
+upload_image/
+*.pkl
+*.rar
+*.zip
+
+# Legacy prototype copies kept locally, not for source control
+WorkRoomFace_API/
+LocalDBTest/
+
+# Notebooks and exported database dumps
+*.ipynb
+WorkRoomFinalDB_schema.txt
